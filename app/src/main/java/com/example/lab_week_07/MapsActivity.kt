@@ -24,6 +24,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var requestPermissionLauncher: ActivityResultLauncher<String>
 
     // A google play location service which helps us interact with Google's Fused Location Provider API
+    // The API intelligently provides us with the device location information
     private val fusedLocationProviderClient by lazy {
         LocationServices.getFusedLocationProviderClient(this)
     }
@@ -39,6 +40,8 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
 
         // This is used to register for activity result
         // The activity result will be used to handle the permission request to the user
+        // It accepts an ActivityResultContract as a parameter
+        // which in this case we're using the RequestPermission() ActivityResultContract
         requestPermissionLauncher =
             registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
                 if (isGranted) {
@@ -46,6 +49,8 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
                     getLastLocation()
                 } else {
                     // If not granted, show a rationale dialog
+                    // A rationale dialog is used for a warning to the user that the app will
+                    // not work without the required permission
                     showPermissionRationale {
                         requestPermissionLauncher.launch(ACCESS_FINE_LOCATION)
                     }
@@ -57,9 +62,14 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         mMap = googleMap
 
         // OnMapReady is called when the map is ready to be used
-        // The code below is used to check for the location permission for the map functionality to work
+        // The code below is used to check for the location permission for the map
+        // functionality to work
+        // If it's not granted yet, then the rationale dialog will be brought up
         when {
             hasLocationPermission() -> getLastLocation()
+            // shouldShowRequestPermissionRationale automatically checks if the user has
+            // denied the permission before
+            // If it has, then the rationale dialog will be brought up
             shouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION) -> {
                 showPermissionRationale {
                     requestPermissionLauncher.launch(ACCESS_FINE_LOCATION)
@@ -74,7 +84,12 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         ContextCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
 
-    // This is used to bring up a rationale dialog
+    // This is used to bring up a rationale dialog which will be used to ask the user
+    // for permission again
+    // A rationale dialog is used for a warning to the user that the app will not work
+    // without the required permission
+    // Usually it's brought up when the user denies the needed permission in the
+    // previous permission request
     private fun showPermissionRationale(positiveAction: () -> Unit) {
         AlertDialog.Builder(this)
             .setTitle("Location permission")
@@ -106,10 +121,10 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     }
 
     private fun updateMapLocation(location: LatLng) {
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 7f))
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15f))
     }
 
     private fun addMarkerAtLocation(location: LatLng, title: String) {
-        mMap.addMarker(MarkerOptions().title(title).position(location))
+        mMap.addMarker(MarkerOptions().title(title).position(location))?.showInfoWindow()
     }
 }
