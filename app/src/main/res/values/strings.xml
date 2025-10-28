@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">LAB_WEEK_07</string>
     <string name="title_activity_maps">Map</string>
-    <string name="google_maps_key" templateMergeStrategy="preserve" translatesResources="false">YOUR_API_KEY</string>
+    <string name="google_maps_key" templateMergeStrategy="preserve" translatesResources="false">AIzaSyBApGK52xrqiG42aigQGuwDLTGh5bWYy3w</string>
 </resources>
